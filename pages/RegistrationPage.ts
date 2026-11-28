@@ -12,6 +12,7 @@ export class RegistrationPage {
     readonly repeatPasswordField: Locator;
     readonly continueButton: Locator;
     readonly validationErrors: Locator;
+    readonly validationErrorFirstName: Locator;
 
     constructor(page: Page) {
         this.page = page;
@@ -23,7 +24,8 @@ export class RegistrationPage {
         this.passwordField = page.locator('#password');
         this.repeatPasswordField = page.locator('#password_repeat');
         this.continueButton = page.locator('button.uk-button-large.uk-width-1-1');
-        this.validationErrors = page.locator('.uk-alert-danger');
+        this.validationErrors = page.locator('[uk-alert]');
+        this.validationErrorFirstName = page.locator('.uk-alert-danger.uk-width-1-1.uk-alert');
     }
     async clickRegisterButton() {
         await this.header.buttonCreateAccount.click();
@@ -71,7 +73,22 @@ export class RegistrationPage {
     }
     async checkValidationErrors(expectedErrors: string[]): Promise<void> {
         for (const message of expectedErrors) {
-            await expect(this.page.getByText(message, { exact: true })).toBeVisible();
+            await expect(this.validationErrors.filter({ hasText: message })).toBeVisible();
         }
     }
+    async checkValidationErrorFirstName(expectedErrorFirstName: string[]): Promise<void> {
+        for (const message of expectedErrorFirstName) {
+            await expect(this.validationErrorFirstName.filter({ hasText: message })).toBeVisible();
+        }
+    }
+    async checkValidationErrorLastName(expectedErrorLastName: string[]): Promise<void> {
+        for (const message of expectedErrorLastName) {
+            await expect(this.validationErrorFirstName.filter({ hasText: message })).toBeVisible();
+        }
+    }
+    async checkValidationErrorPassword(expectedErrorPassword: string[]): Promise<void> {
+        for (const message of expectedErrorPassword) {
+            await expect(this.validationErrorFirstName.filter({ hasText: message })).toBeVisible();
+        }
+}
 }
