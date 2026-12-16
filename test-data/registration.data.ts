@@ -149,77 +149,46 @@
 
 
 import { test } from "@playwright/test";
-
 import { HomePage } from "../pages/homePage";
-
 import { RegistrationPage } from "../pages/RegistrationPage";
-
 interface UserData {
-
     email: string;
-
     firstName: string;
-
     lastName: string;
-
     password: string;
-
     repeatPassword: string;
-
 }
 
 // Только латинские буквы, без апострофов и дефисов, чтобы пройти валидацию формы
 
 const FIRST_NAMES = [
-
     'James', 'Michael', 'Robert', 'David', 'Daniel', 'Andrew', 'Thomas', 'Oliver',
-
     'Henry', 'Samuel', 'Alexander', 'Benjamin', 'Nathan', 'Lucas', 'Adrian',
-
     'Emma', 'Olivia', 'Sophia', 'Isabella', 'Charlotte', 'Amelia', 'Grace',
-
     'Hannah', 'Natalie', 'Victoria', 'Eleanor', 'Julia', 'Rachel', 'Claire', 'Laura',
-
 ];
 
 const LAST_NAMES = [
-
     'Smith', 'Johnson', 'Williams', 'Brown', 'Taylor', 'Anderson', 'Thompson',
-
     'Walker', 'Harris', 'Clark', 'Lewis', 'Robinson', 'Hall', 'Young', 'Allen',
-
     'Wright', 'Scott', 'Turner', 'Parker', 'Collins', 'Murphy', 'Bailey',
-
     'Cooper', 'Richardson', 'Foster', 'Hayes', 'Brooks', 'Morgan', 'Bennett', 'Reed',
-
 ];
 
 const LETTERS_LOWER = 'abcdefghijklmnopqrstuvwxyz';
-
 const LETTERS_UPPER = LETTERS_LOWER.toUpperCase();
-
 const DIGITS = '0123456789';
-
 const randomInt = (min: number, max: number): number =>
-
     Math.floor(Math.random() * (max - min + 1)) + min;
-
 const randomItem = <T>(items: readonly T[]): T =>
-
     items[randomInt(0, items.length - 1)];
-
 const randomString = (length: number, chars: string): string =>
-
     Array.from({ length }, () => chars[randomInt(0, chars.length - 1)]).join('');
 
 // Пароль с заглавной, строчными и цифрами, минимум 8 символов
-
 const randomPassword = (length = 12): string =>
-
     randomString(1, LETTERS_UPPER) +
-
     randomString(length - 3, LETTERS_LOWER) +
-
     randomString(2, DIGITS);
 
 // Email строится из имени: james.smith_k3x9ab@example.com

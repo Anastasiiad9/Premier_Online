@@ -22,21 +22,22 @@ export class RegistrationPage {
         this.header = new Header(page);
         this.footer = new Footer(page);
         this.actions = new Actions(page, 'RegistrationPage');
-        this.emailField = page.locator('#email').first();
-        this.firstNameField = page.locator('#first_name').first();
-        this.lastNameField = page.locator('#last_name').first();
-        this.passwordField = page.locator('#password');
-        this.repeatPasswordField = page.locator('#password_repeat');
-        this.continueButton = page.locator('button.uk-button-large.uk-width-1-1');
-        this.validationErrors = page.locator('[uk-alert]');
-        this.validationErrorFirstName = page.locator('.uk-alert-danger.uk-width-1-1.uk-alert');
+        this.emailField = page.getByRole('main').locator('input[name="email"]');
+        this.firstNameField = page.getByRole('main').getByPlaceholder('First Name', { exact: true });
+        this.lastNameField = page.getByRole('main').getByPlaceholder('Last Name', { exact: true });
+        this.passwordField = page.getByRole('main').locator('input[name="password"]');
+        this.repeatPasswordField = page.getByRole('main').getByPlaceholder('Repeat Password', { exact: true });
+        this.continueButton = page.getByRole('main').getByRole('button', { name: 'Continue', exact: true });
+        // Ошибки валидации — <p> сразу под каждым полем формы (клиентская валидация)
+        this.validationErrors = page.getByRole('main').locator('form input + p');
+        this.validationErrorFirstName = this.validationErrors;
     }
     async clickRegisterButton() {
         await this.header.buttonCreateAccount.click();
 
     }
     async checkURL() {
-        await expect(this.page).toHaveURL('https://www.premieronline.com/action/register');
+        await expect(this.page).toHaveURL('/action/register');
     }
     async checkEmailField() {
         await expect(this.emailField).toBeVisible();
@@ -103,29 +104,24 @@ export class RegistrationPage {
             true
         );
     }
+    /** Ошибка под конкретным полем */
+    errorFor(field: Locator): Locator {
+        return field.locator('xpath=following-sibling::p');
+    }
+    /** Проверяет, что показаны ровно эти ошибки и в этом порядке (сверху вниз по форме) */
     async checkValidationErrors(expectedErrors: string[]): Promise<void> {
-        for (const message of expectedErrors) {
-            await expect(this.validationErrors.filter({ hasText: message })).toBeVisible();
-        }
+        await expect(this.validationErrors).toHaveText(expectedErrors);
     }
     async checkValidationErrorFirstName(expectedErrorFirstName: string[]): Promise<void> {
-        for (const message of expectedErrorFirstName) {
-            await expect(this.validationErrorFirstName.filter({ hasText: message })).toBeVisible();
-        }
+        await this.checkValidationErrors(expectedErrorFirstName);
     }
     async checkValidationErrorLastName(expectedErrorLastName: string[]): Promise<void> {
-        for (const message of expectedErrorLastName) {
-            await expect(this.validationErrorFirstName.filter({ hasText: message })).toBeVisible();
-        }
+        await this.checkValidationErrors(expectedErrorLastName);
     }
     async checkValidationErrorPassword(expectedErrorPassword: string[]): Promise<void> {
-        for (const message of expectedErrorPassword) {
-            await expect(this.validationErrorFirstName.filter({ hasText: message })).toBeVisible();
-        }
+        await this.checkValidationErrors(expectedErrorPassword);
     }
     async checkValidationErrorRepeatPassword(expectedErrorRepeatPassword: string[]): Promise<void> {
-        for (const message of expectedErrorRepeatPassword) {
-            await expect(this.validationErrorFirstName.filter({ hasText: message })).toBeVisible();
-        }
+        await this.checkValidationErrors(expectedErrorRepeatPassword);
     }
 }

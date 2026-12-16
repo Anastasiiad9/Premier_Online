@@ -1,5 +1,11 @@
-import { expect, test } from "@playwright/test";
-test.describe('Check elements register page', () => {
+import { expect, test } from "../utils/fixtures";
+import { allureMeta } from "../utils/allure";
+test.describe('Check elements register page', allureMeta({
+    epic: 'Premier Online Web',
+    feature: 'Registration',
+    owner: 'Anastasiia',
+    tags: ['registration', 'ui', 'legacy'],
+}), () => {
     test.beforeEach(async ({ page }) => {
         await page.goto('https://www.premieronline.com/action/register')
     })
@@ -17,17 +23,17 @@ test.describe('Check elements register page', () => {
     // })
     test('Check links on registration form', async ({ page }) => {
             await test.step('Check links on registration form', async () => {
-                const regLinkTerms = page.locator('#create_profile_form a[href="https://www.premieronline.com/legal/terms-participant"]')
+                const regLinkTerms = page.getByRole('main').getByRole('link', { name: 'Terms of Service' })
                 await expect(regLinkTerms).toBeVisible()
-                await expect(regLinkTerms).toHaveAttribute('href', 'https://www.premieronline.com/legal/terms-participant')
-                const regLinkPrivacy = page.locator('#create_profile_form a[href="https://www.premieronline.com/legal/privacy"]')
+                await expect(regLinkTerms).toHaveAttribute('href', '/legal/terms-of-service')
+                const regLinkPrivacy = page.getByRole('main').getByRole('link', { name: 'Privacy Policy' })
                 await expect(regLinkPrivacy).toBeVisible()
-                await expect(regLinkPrivacy).toHaveAttribute('href', 'https://www.premieronline.com/legal/privacy')
+                await expect(regLinkPrivacy).toHaveAttribute('href', '/legal/privacy')
             })
         })
     test('Check field Email', async ({ page }) => {
         await test.step('Check Email field', async () => {
-            const emailField = page.locator('#email').first()
+            const emailField = page.getByRole('main').locator('input[name="email"]')
             await expect(emailField).toBeVisible()
             await expect(emailField).toBeEnabled()
             await emailField.fill('test@example.com')
@@ -36,7 +42,7 @@ test.describe('Check elements register page', () => {
     })
     test('Check field FirstName', async ({ page }) => {
         await test.step('Check FirstName field', async () => {
-            const firstNameField = page.locator('#first_name').first()
+            const firstNameField = page.getByRole('main').getByPlaceholder('First Name', { exact: true })
             await expect(firstNameField).toBeVisible()
             await expect(firstNameField).toBeEnabled()
             await firstNameField.fill('John')
@@ -45,7 +51,7 @@ test.describe('Check elements register page', () => {
     })
     test('Check field LastName', async ({ page }) => {
         await test.step('Check LastName field', async () => {
-            const lastNameField = page.locator('#last_name').first()
+            const lastNameField = page.getByRole('main').getByPlaceholder('Last Name', { exact: true })
             await expect(lastNameField).toBeVisible()
             await expect(lastNameField).toBeEnabled()
             await lastNameField.fill('Doe')
@@ -54,7 +60,7 @@ test.describe('Check elements register page', () => {
     })
     test('Check field Password', async ({ page }) => {
         await test.step('Check Password field', async () => {
-            const passwordField = page.locator('#password')
+            const passwordField = page.getByRole('main').locator('input[name="password"]')
             await expect(passwordField).toBeVisible()
             await expect(passwordField).toBeEnabled()
             await passwordField.fill('Password123!')
@@ -64,7 +70,7 @@ test.describe('Check elements register page', () => {
     })
     test('Check field Repeat Password', async ({ page }) => {
         await test.step('Check Repeat Password field', async () => {
-            const repeatPasswordField = page.locator('#password_repeat')
+            const repeatPasswordField = page.getByRole('main').getByPlaceholder('Repeat Password', { exact: true })
             await expect(repeatPasswordField).toBeVisible()
             await expect(repeatPasswordField).toBeEnabled()
             await repeatPasswordField.fill('Password123!')
@@ -76,7 +82,7 @@ test.describe('Check elements register page', () => {
     })
     test('Check Continue button', async ({ page }) => {
         await test.step('Check Continue button', async () => {
-            const continueButton = page.locator('button.uk-button-large.uk-width-1-1')
+            const continueButton = page.getByRole('main').getByRole('button', { name: 'Continue', exact: true })
             await expect(continueButton).toBeEnabled()
         })
 })

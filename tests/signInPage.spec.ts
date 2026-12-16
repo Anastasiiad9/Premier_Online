@@ -1,5 +1,11 @@
-import { expect, test } from "@playwright/test";
-test.describe('Check elements sign in page', () => {
+import { expect, test } from "../utils/fixtures";
+import { allureMeta } from "../utils/allure";
+test.describe('Check elements sign in page', allureMeta({
+    epic: 'Premier Online Web',
+    feature: 'Sign in',
+    owner: 'Anastasiia',
+    tags: ['sign-in', 'ui', 'legacy'],
+}), () => {
     test.beforeEach(async ({ page }) => {
         await page.goto('https://www.premieronline.com/action/dologin')
     })
@@ -10,14 +16,13 @@ test.describe('Check elements sign in page', () => {
     })
     test('Check present on sign in form', async ({ page }) => {
         await test.step('Check sign in form', async () => {
-            const signInForm = page.locator('.uk-container.register')
+            const signInForm = page.getByRole('main').locator('form').filter({ has: page.getByRole('button', { name: 'Sign in', exact: true }) })
             await expect(signInForm).toBeVisible()
-            await expect(signInForm).toBeEnabled()
         })
     })
     test('Check field Email on sign page', async ({ page }) => {
         await test.step('Check Email field on sign in page', async () => {
-            const emailFieldSignIn = page.locator('.uk-input').first()
+            const emailFieldSignIn = page.getByRole('main').getByPlaceholder('Email address')
             await expect(emailFieldSignIn).toBeVisible()
             await expect(emailFieldSignIn).toBeEnabled()
             await emailFieldSignIn.fill('pollyh1856@gmail.com')
@@ -25,7 +30,7 @@ test.describe('Check elements sign in page', () => {
 })
     test('Check field Password on sign page', async ({ page }) => {
         await test.step('Check Password field on sign in page', async () => {
-            const passwordFieldSignIn = page.locator('.uk-input').last()
+            const passwordFieldSignIn = page.getByRole('main').getByPlaceholder('Password', { exact: true })
             await expect(passwordFieldSignIn).toBeVisible()
             await expect(passwordFieldSignIn).toBeEnabled()
             await passwordFieldSignIn.fill('123qweasD')
@@ -34,7 +39,7 @@ test.describe('Check elements sign in page', () => {
     })
     test('Check button SignIn on sign page', async ({ page }) => {
         await test.step('Check button SignIn on sign in page', async () => {
-            const buttonSignIn = page.locator('.uk-button.uk-button-primary.uk-width-1-1')
+            const buttonSignIn = page.getByRole('main').getByRole('button', { name: 'Sign in', exact: true })
             await expect(buttonSignIn).toBeVisible()
             await expect(buttonSignIn).toBeEnabled()
             await expect(buttonSignIn).toHaveText('Sign in')

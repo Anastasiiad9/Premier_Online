@@ -18,19 +18,19 @@ constructor(page: Page) {
     this.page = page;
     this.header = new Header(page);
     this.footer = new Footer(page);
-    this.signInEmailField = page.locator('.uk-input').first();
-    this.signInPasswordField = page.locator('.uk-input').last();
-    this.signInButton = page.locator('.uk-button.uk-button-primary.uk-width-1-1');
-    this.forgotPasswordLink = page.locator('a[href=https://www.premieronline.com/action/forgot_password]')
-    this.createAccountButton = page.locator('a[href=https://www.premieronline.com/action/register]')
-    this.registerAsAGuestbutton = page.locator('a[href=https://www.premieronline.com/guest_add_create.php]')
+    this.signInEmailField = page.getByRole('main').getByPlaceholder('Email address');
+    this.signInPasswordField = page.getByRole('main').getByPlaceholder('Password', { exact: true });
+    this.signInButton = page.getByRole('main').getByRole('button', { name: 'Sign in', exact: true });
+    this.forgotPasswordLink = page.getByRole('main').getByRole('link', { name: 'Forgot your password?' })
+    this.createAccountButton = page.getByRole('main').getByRole('link', { name: 'Create Account', exact: true })
+    this.registerAsAGuestbutton = page.getByRole('main').getByRole('link', { name: 'Register as a Guest' })
     this.registrationPage = new RegistrationPage(page);
 }
 async login(email: string, password: string) {
     await this.signInEmailField.fill(email);
     await expect(this.signInEmailField).toHaveValue(email);
-    await this.registrationPage.passwordField.fill(password);
-    await expect(this.registrationPage.passwordField).toHaveValue(password);
+    await this.signInPasswordField.fill(password);
+    await expect(this.signInPasswordField).toHaveValue(password);
     await this.signInButton.click();
 }
 async checkSignInEmailField() {
@@ -50,14 +50,14 @@ async checkSignInButton() {
 }
 async checkForgotPasswordLink() {
     await expect(this.forgotPasswordLink).toBeVisible();
-    await expect(this.forgotPasswordLink).toHaveAttribute('href', 'https://www.premieronline.com/action/forgot_password');
+    await expect(this.forgotPasswordLink).toHaveAttribute('href', '/action/forgot-password');
 }
 async checkCreateAccountButton() {
     await expect(this.createAccountButton).toBeVisible();
-    await expect(this.createAccountButton).toHaveAttribute('href', 'https://www.premieronline.com/action/register');
+    await expect(this.createAccountButton).toHaveAttribute('href', '/action/register');
 }
 async checkRegisterAsAGuestButton() {
     await expect(this.registerAsAGuestbutton).toBeVisible();
-    await expect(this.registerAsAGuestbutton).toHaveAttribute('href', 'https://www.premieronline.com/guest_add_create.php');    
+    await expect(this.registerAsAGuestbutton).toHaveAttribute('href', '/guest-add-create');    
 }
 }
