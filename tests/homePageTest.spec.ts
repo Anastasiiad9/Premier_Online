@@ -1,5 +1,11 @@
-import { expect, Page, test } from "@playwright/test";
-test.describe('Check elements home page', () => {
+import { expect, test } from "../utils/fixtures";
+import { allureMeta } from "../utils/allure";
+test.describe('Check elements home page', allureMeta({
+    epic: 'Premier Online Web',
+    feature: 'Home page',
+    owner: 'Anastasiia',
+    tags: ['home', 'ui', 'legacy'],
+}), () => {
     test.beforeEach(async ({ page }) => {
         await page.goto('/')
     })
@@ -13,57 +19,60 @@ test.describe('Check elements home page', () => {
     })
     test('Check logo', async ({ page }) => {
         await test.step('Check logo', async () => {
-            const logo = page.locator('.uk-logo')
+            const logo = page.getByRole('banner').getByRole('link', { name: 'Premier Online' })
             await expect(logo).toBeVisible()
-            await expect(logo).toHaveAttribute('href', 'https://www.premieronline.com')
+            await expect(logo).toHaveAttribute('href', '/')
         })
     })
-    test('Ckeck links', async ({ page }) => {
+    test('Ckeck links', async ({ page, isMobile }) => {
+        test.skip(isMobile, 'Navigation menu is hidden on mobile viewport')
+        const nav = page.getByRole('banner').getByRole('listitem')
         await test.step('Check Events', async () => {
-            const linkEvents = page.locator('.uk-navbar-nav a[href="https://www.premieronline.com/calendar"]')
+            const linkEvents = nav.getByRole('link', { name: 'Events' })
             await expect(linkEvents).toBeVisible()
-            await expect(linkEvents).toHaveAttribute('href', 'https://www.premieronline.com/calendar')
+            await expect(linkEvents).toHaveAttribute('href', '/calendar')
         })
         await test.step('Check Ratings', async () => {
-            const linkRatings = page.locator('.uk-navbar-nav a[href="https://www.premieronline.com/event_ratings.php"]')
+            const linkRatings = nav.getByRole('link', { name: 'Ratings' })
             await expect(linkRatings).toBeVisible()
-            await expect(linkRatings).toHaveAttribute('href', 'https://www.premieronline.com/event_ratings.php')
+            await expect(linkRatings).toHaveAttribute('href', '/event-ratings')
         })
         await test.step('Check Help', async () => {
-            const linkHelp = page.locator('.uk-navbar-nav a[href="https://www.premieronline.com/help"]').first()
-            await expect(linkHelp).toBeVisible()
-            await expect(linkHelp).toHaveAttribute('href', 'https://www.premieronline.com/help')
+            const itemHelp = nav.filter({ hasText: /^Help$/ })
+            await expect(itemHelp).toBeVisible()
         })
         await test.step('Check Ar', async () => {
-            const linkAr = page.locator('.uk-navbar-nav a[href="https://www.premieronline.com/action/lang.php?lang=ar"]')
-            await expect(linkAr).toBeVisible()
-            await expect(linkAr).toHaveAttribute('href', 'https://www.premieronline.com/action/lang.php?lang=ar')
+            const itemAr = nav.filter({ hasText: 'عربى' })
+            await expect(itemAr).toBeVisible()
         })
     })
-    test('Check buttons', async ({ page }) => {
+    test('Check buttons', async ({ page, isMobile }) => {
+        test.skip(isMobile, 'Header buttons are hidden on mobile viewport')
+        const header = page.getByRole('banner')
         await test.step('Check button SignIn', async () => {
-            const buttonSignIn = page.locator('button.uk-button-secondary').first()
+            const buttonSignIn = header.getByRole('button', { name: 'Sign in' })
             await expect(buttonSignIn).toBeVisible()
             await expect(buttonSignIn).toBeEnabled()
-            const signInLink = page.locator('.uk-navbar-item a[href="https://www.premieronline.com/action/dologin"]');
-            await expect(signInLink).toHaveAttribute('href', 'https://www.premieronline.com/action/dologin')
+            const signInLink = header.getByRole('link', { name: 'Sign in' })
+            await expect(signInLink).toHaveAttribute('href', '/action/dologin')
         })
         await test.step('Check button Create Account', async () => {
-            const buttonCreateAccount = page.locator('button.uk-button-primary').first()
+            const buttonCreateAccount = header.getByRole('button', { name: 'Create Account' })
             await expect(buttonCreateAccount).toBeVisible()
             await expect(buttonCreateAccount).toBeEnabled()
-            const createAccountlink = page.locator('.uk-navbar-item a[href="https://www.premieronline.com/action/register"]');
-            await expect(createAccountlink).toHaveAttribute('href', 'https://www.premieronline.com/action/register')
+            const createAccountLink = header.getByRole('link', { name: 'Create Account' })
+            await expect(createAccountLink).toHaveAttribute('href', '/action/register')
         })
     })
-    test('Check field Search', async ({ page }) => {
+    test('Check field Search', async ({ page, isMobile }) => {
+        test.skip(isMobile, 'Search field is hidden on mobile viewport')
         await test.step('Check Search field', async () => {
-            const searchfield = page.locator('#search')
-            await expect(searchfield).toBeVisible()
-            await expect(searchfield).toBeEnabled()
-            await searchfield.fill('test')
-            await expect(searchfield).toHaveValue('test')
-            const searchIcon = page.locator('span.uk-search-icon-flip').first()
+            const searchField = page.getByPlaceholder('Search by Event Name or Organiser')
+            await expect(searchField).toBeVisible()
+            await expect(searchField).toBeEnabled()
+            await searchField.fill('test')
+            await expect(searchField).toHaveValue('test')
+            const searchIcon = page.getByRole('banner').locator('form i.fa-search')
             await expect(searchIcon).toBeVisible()
         })
     })

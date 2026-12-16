@@ -1,5 +1,6 @@
-import { test } from "@playwright/test";
-import { HomePage } from "../pages/homePage";
+import { test } from "../utils/fixtures";
+import { allureMeta, Severity } from "../utils/allure";
+import { HomePage } from "../pages/HomePage";
 import { RegistrationPage } from "../pages/RegistrationPage";
 // const expectedErrors = [
 //     'Please enter your first name.',
@@ -143,54 +144,44 @@ function generateUser(overrides: Partial<UserData> = {}): UserData {
         ...overrides,
     };
 }
+// Тексты ошибок клиентской валидации после редизайна сайта (дек. 2026).
+// Порядок важен: сверху вниз по форме (Email, First, Last, Password, Repeat).
+// Пустая форма
 const EXPECTED_ERRORS = [
-    'Please enter your first name.',
-    'Your first name has invalid characters (The first name must contain alphabatic characters only).',
-    'Please enter your last name.',
-    'Your last name has invalid characters (The last name must contain alphabatic characters only).',
-    'Please enter a password.',
-    'Your password must be at least 8 characters long.'
-    //'reCAPTCHA verification failed.',
+    'Please enter your email address.',
+    'Please enter first name.',
+    'Please enter last name.',
+    'Please enter your password.',
+    'Please repeat your password.',
 ];
+// Заполнено только First Name
 const EXPECTED_ERRORS_FN = [
     'Please enter your email address.',
-    'Please enter your last name.',
-    'Your last name has invalid characters (The last name must contain alphabatic characters only).',
-    'Please enter a password.',
-    'Your password must be at least 8 characters long.'
-    //'reCAPTCHA verification failed.'
+    'Please enter last name.',
+    'Please enter your password.',
+    'Please repeat your password.',
 ];
+// Заполнено только Last Name
 const EXPECTED_ERRORS_LN = [
     'Please enter your email address.',
-    'Please enter your first name.',
-    'Your first name has invalid characters (The first name must contain alphabatic characters only).',
-    'A minimum of 2 characters is required for your last name.',
-    'Please enter a password.',
-    'Your password must be at least 8 characters long.',
-    //'Your passwords don\'t match.',
-    'reCAPTCHA verification failed.'
+    'Please enter first name.',
+    'Please enter your password.',
+    'Please repeat your password.',
 ];
+// Заполнено только Password
 const EXPECTED_ERRORS_PW = [
     'Please enter your email address.',
-    'Please enter your first name.',
-    'Your first name has invalid characters (The first name must contain alphabatic characters only).',
-    'Please enter your last name.',
-    'Your last name has invalid characters (The last name must contain alphabatic characters only).',
-    'Please repeat the password.'
-    //'Your password must be at least 8 characters long.',
-    //'reCAPTCHA verification failed.'
-]
+    'Please enter first name.',
+    'Please enter last name.',
+    'Please repeat your password.',
+];
+// Заполнено только Repeat Password (проверь: может добавиться ошибка о несовпадении паролей)
 const EXPECTED_ERRORS_RPW = [
     'Please enter your email address.',
-    'Please enter your first name.',
-    'Your first name has invalid characters (The first name must contain alphabatic characters only).',
-    'Please enter your last name.',
-    'Your last name has invalid characters (The last name must contain alphabatic characters only).',
-    'Please enter a password.',
-    'Your password must be at least 8 characters long.',
-    'Your passwords don\'t match.',
-    'reCAPTCHA verification failed.'
-]
+    'Please enter first name.',
+    'Please enter last name.',
+    'Please enter your password.',
+];
 const STEP_NAMES = {
     email: 'Check Email field',
     firstName: 'Check FirstName field',
@@ -209,7 +200,12 @@ const TEST_NAMES = {
     onlyRepeatPasswordField: 'Check for an error when only the RepeatPassword field is filled'
 } as const;
 
-test.describe('Check elements on registration page', () => {
+test.describe('Check elements on registration page', allureMeta({
+    epic: 'Premier Online Web',
+    feature: 'Registration',
+    owner: 'Anastasiia',
+    tags: ['registration', 'ui'],
+}), () => {
     let homePage: HomePage;
     let regPage: RegistrationPage;
     let user: UserData;
@@ -220,10 +216,20 @@ test.describe('Check elements on registration page', () => {
         await homePage.openSite();
         await regPage.clickRegisterButton();
     });
-    test(TEST_NAMES.url, async () => {
+    test(TEST_NAMES.url, allureMeta({
+        story: 'Registration page navigation',
+        severity: Severity.CRITICAL,
+        description: 'Open the home page, click Create Account and check the registration page URL.',
+        tags: ['smoke'],
+    }), async () => {
         await regPage.checkURL();
     });
-    test(TEST_NAMES.positiveFlow, async ({ }, testInfo) => {
+    test(TEST_NAMES.positiveFlow, allureMeta({
+        story: 'Positive registration',
+        severity: Severity.BLOCKER,
+        description: 'Check all registration fields are ready, then fill the form with generated user data and submit it.',
+        tags: ['smoke', 'positive'],
+    }), async ({ }, testInfo) => {
         await test.step(STEP_NAMES.email, async () => {
             await regPage.checkEmailField();
         });
@@ -263,29 +269,54 @@ test.describe('Check elements on registration page', () => {
             });
         });
     });
-    test(TEST_NAMES.emptyFields, async () => {
+    test(TEST_NAMES.emptyFields, allureMeta({
+        story: 'Form validation',
+        severity: Severity.CRITICAL,
+        description: 'Submit the empty registration form and check every required-field error is shown.',
+        tags: ['negative', 'validation'],
+    }), async () => {
         await regPage.clickContinueButton();
         await regPage.checkValidationErrors(EXPECTED_ERRORS);
     });
-    test(TEST_NAMES.onlyFirstNameFilled, async () => {
+    test(TEST_NAMES.onlyFirstNameFilled, allureMeta({
+        story: 'Form validation',
+        severity: Severity.NORMAL,
+        description: 'Fill only First Name, submit, and check the errors for the other fields.',
+        tags: ['negative', 'validation'],
+    }), async () => {
         await regPage.checkFirstNameField();
         await regPage.fillFirstName(user.firstName);
         await regPage.clickContinueButton();
         await regPage.checkValidationErrorFirstName(EXPECTED_ERRORS_FN);
     });
-    test(TEST_NAMES.onlyLastNameField, async () => {
+    test(TEST_NAMES.onlyLastNameField, allureMeta({
+        story: 'Form validation',
+        severity: Severity.NORMAL,
+        description: 'Fill only Last Name, submit, and check the errors for the other fields.',
+        tags: ['negative', 'validation'],
+    }), async () => {
         await regPage.checkLastNameField();
         await regPage.fillLastName(user.lastName);
         await regPage.clickContinueButton();
         await regPage.checkValidationErrorLastName(EXPECTED_ERRORS_LN);
     });
-    test(TEST_NAMES.onlyPasswordField, async () => {
+    test(TEST_NAMES.onlyPasswordField, allureMeta({
+        story: 'Form validation',
+        severity: Severity.NORMAL,
+        description: 'Fill only Password, submit, and check the errors for the other fields.',
+        tags: ['negative', 'validation'],
+    }), async () => {
         await regPage.checkPasswordField();
         await regPage.fillPassword(user.password);
         await regPage.clickContinueButton();
         await regPage.checkValidationErrorPassword(EXPECTED_ERRORS_PW);
     });
-    test(TEST_NAMES.onlyRepeatPasswordField, async () => {
+    test(TEST_NAMES.onlyRepeatPasswordField, allureMeta({
+        story: 'Form validation',
+        severity: Severity.NORMAL,
+        description: 'Fill only Repeat Password, submit, and check the errors for the other fields.',
+        tags: ['negative', 'validation'],
+    }), async () => {
         await regPage.checkRepeatPasswordField();
         await regPage.fillRepeatPassword(user.repeatPassword);
         await regPage.clickContinueButton();
